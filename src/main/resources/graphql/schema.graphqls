@@ -4,12 +4,13 @@ type Query {
     personByFirstName(firstName: String): Person
     personByLastName(lastName: String): Person
     persons: [Person]
+    personsPage(first:Int, after:String, last:Int, before:String): Person
 }
 
 type Person {
     id: ID,
     firstName: String,
     lastName: String,
-    # anyway should be secified
+    # anyway should be specified
     fullName: String
 }

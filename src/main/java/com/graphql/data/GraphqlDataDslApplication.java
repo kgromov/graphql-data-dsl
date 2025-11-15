@@ -32,10 +32,11 @@ public class GraphqlDataDslApplication {
     @Bean
     public RuntimeWiringConfigurer runtimeWiringConfigurer(PersonRepository personRepository) {
         return builder -> {
-            val singlePersonFetcher = QuerydslDataFetcher.builder(personRepository).single();
+            var singlePersonFetcher = QuerydslDataFetcher.builder(personRepository).single();
             DataFetcher<Flux<PersonFullNameProjection>> manyPersonsFetcher = QuerydslDataFetcher.builder(personRepository)
                     .projectAs(PersonFullNameProjection.class)
                     .many();
+            DataFetcher<Mono<Iterable<Person>>> pagination = QuerydslDataFetcher.builder(personRepository).scrollable();
             builder.type("Query", wiring -> wiring
                     .dataFetcher("person", singlePersonFetcher)
                     // traditional approach can be used as well
@@ -43,7 +44,7 @@ public class GraphqlDataDslApplication {
                         String firstName = env.getArgument("firstName");
                         return personRepository.findByFirstName(firstName);
                     })*/
-                    .dataFetcher("persons", manyPersonsFetcher)
+                    .dataFetcher("personsPage", pagination)
             );
         };
     }
